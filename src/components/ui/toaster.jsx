@@ -1,0 +1,21 @@
+/**
+ * Sonner toaster wired to the active app theme.
+ */
+import { useTheme } from "next-themes";
+import { Toaster } from "sonner";
+
+export function AppToaster() {
+  const { resolvedTheme } = useTheme();
+
+  return (
+    <Toaster
+      closeButton
+      position="top-right"
+      richColors
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
+      toastOptions={{
+        duration: 2800,
+      }}
+    />
+  );
+}
