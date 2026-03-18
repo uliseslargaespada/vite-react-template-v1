@@ -7,7 +7,7 @@
  * - attaching token to API requests
  * - protecting routes
  */
-import { useState, useEffect, useMemo, useContext, createContext} from "react";
+import { useState, useEffect, useMemo, useContext, createContext } from "react";
 import { setAuthToken } from "@/lib/api/client.js";
 
 const STORAGE_KEY = "todo-template:authToken";

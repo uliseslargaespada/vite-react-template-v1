@@ -20,16 +20,18 @@ import { ProtectedRoute } from "@/auth/protected-route";
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <RootLayout />,
+    element: (
+      <ProtectedRoute>
+        <RootLayout />
+      </ProtectedRoute>
+    ),
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
       {
         path: "todos",
         element: (
-          <ProtectedRoute>
-            <TodosPage />
-          </ProtectedRoute>
+          <TodosPage />
         )
       },
       { path: "about", element: <AboutPage /> },

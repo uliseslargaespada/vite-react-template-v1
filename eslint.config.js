@@ -57,7 +57,7 @@ export default [
 
       // General quality
       "no-console": ["warn", { allow: ["warn", "error"] }],
-      "no-unused-vars": ["ignore", { argsIgnorePattern: "^_" }]
+      "no-unused-vars": ["off", { argsIgnorePattern: "^_" }]
     },
   },
   {
