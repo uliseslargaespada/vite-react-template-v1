@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { TodosPage } from "@/pages/todos.jsx";
-import { fireEvent, renderWithProviders, screen } from "@/test/test-utils.jsx";
+import { fireEvent, renderWithProviders, screen } from "@tests/test-utils.jsx";
 
 const { toast } = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), {

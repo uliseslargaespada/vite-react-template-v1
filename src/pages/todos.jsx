@@ -6,7 +6,7 @@
  * - Encapsulated persistence via a feature hook
  * - shadcn/ui components (Button, Card, Input)
  */
-import React from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button.jsx";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.jsx";
@@ -15,7 +15,7 @@ import { useTodos } from "@/features/todos/use-todos.js";
 
 export function TodosPage() {
   const { todos, addTodo, toggleTodo, removeTodo, clearCompleted } = useTodos();
-  const [text, setText] = React.useState("");
+  const [text, setText] = useState("");
 
   return (
     <div className="space-y-6">

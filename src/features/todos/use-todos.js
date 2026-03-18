@@ -1,27 +1,28 @@
-import React from "react";
+import {useEffect, useReducer, useCallback } from "react";
 import { todosReducer } from "@/features/todos/todos-reducer.js";
 import { loadTodos, saveTodos } from "@/features/todos/todos-storage.js";
 
 export function useTodos() {
-  const [todos, dispatch] = React.useReducer(todosReducer, undefined, () => loadTodos());
+  // It returns the lists, and an action
+  const [todos, dispatch] = useReducer(todosReducer, undefined, () => loadTodos());
 
-  React.useEffect(() => {
+  useEffect(() => {
     saveTodos(todos);
   }, [todos]);
 
-  const addTodo = React.useCallback((text) => {
+  const addTodo = useCallback((text) => {
     dispatch({ type: "add", payload: text });
   }, []);
 
-  const toggleTodo = React.useCallback((id) => {
+  const toggleTodo = useCallback((id) => {
     dispatch({ type: "toggle", payload: id });
   }, []);
 
-  const removeTodo = React.useCallback((id) => {
+  const removeTodo = useCallback((id) => {
     dispatch({ type: "remove", payload: id });
   }, []);
 
-  const clearCompleted = React.useCallback(() => {
+  const clearCompleted = useCallback(() => {
     dispatch({ type: "clearDone" });
   }, []);
 

@@ -15,11 +15,13 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(process.cwd(), "./src"),
+      "@tests": path.resolve(process.cwd(), "./tests"),
     },
   },
   test: {
+    include: ["tests/**/*.{test,spec}.{js,jsx}"],
     environment: "jsdom",
-    setupFiles: "./src/test/setup.js",
+    setupFiles: "./tests/setup.js",
     environmentOptions: {
       jsdom: {
         url: "http://localhost:3000",

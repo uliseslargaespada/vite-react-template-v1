@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Input } from "@/components/ui/input.jsx";
-import { fireEvent, renderWithProviders, screen } from "@/test/test-utils.jsx";
+import { fireEvent, renderWithProviders, screen } from "@tests/test-utils.jsx";
 
 describe("Input", () => {
   it("updates the value through change events", () => {

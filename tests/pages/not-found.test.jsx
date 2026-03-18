@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NotFoundPage } from "@/pages/not-found.jsx";
-import { renderWithProviders, screen } from "@/test/test-utils.jsx";
+import { renderWithProviders, screen } from "@tests/test-utils.jsx";
 
 describe("NotFoundPage", () => {
   it("shows a recovery path back home", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.jsx";
-import { renderWithProviders, screen } from "@/test/test-utils.jsx";
+import { renderWithProviders, screen } from "@tests/test-utils.jsx";
 
 describe("Card", () => {
   it("renders the card primitives together", () => {

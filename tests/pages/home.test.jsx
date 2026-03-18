@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HomePage } from "@/pages/home.jsx";
-import { renderWithProviders, screen } from "@/test/test-utils.jsx";
+import { renderWithProviders, screen } from "@tests/test-utils.jsx";
 
 describe("HomePage", () => {
   it("renders the welcome content", () => {

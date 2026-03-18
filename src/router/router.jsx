@@ -14,6 +14,9 @@ import { TodosPage } from "@/pages/todos.jsx";
 import { AboutPage } from "@/pages/about.jsx";
 import { NotFoundPage } from "@/pages/not-found.jsx";
 
+// auth
+import { ProtectedRoute } from "@/auth/protected-route";
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -21,7 +24,14 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "todos", element: <TodosPage /> },
+      {
+        path: "todos",
+        element: (
+          <ProtectedRoute>
+            <TodosPage />
+          </ProtectedRoute>
+        )
+      },
       { path: "about", element: <AboutPage /> },
       { path: "*", element: <NotFoundPage /> }
     ]

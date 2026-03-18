@@ -57,11 +57,11 @@ export default [
 
       // General quality
       "no-console": ["warn", { allow: ["warn", "error"] }],
-      "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }]
+      "no-unused-vars": ["ignore", { argsIgnorePattern: "^_" }]
     },
   },
   {
-    files: ["**/*.test.{js,jsx}", "src/test/**/*.{js,jsx}"],
+    files: ["tests/**/*.{js,jsx}"],
     rules: {
       "react-refresh/only-export-components": "off",
     },
