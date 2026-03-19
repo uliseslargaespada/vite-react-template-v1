@@ -28,7 +28,6 @@ export function ThemeToggle() {
       <SelectContent align="end">
         {themeOptions.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            <option.icon className="h-4 w-4" aria-hidden="true" />
             {option.label}
           </SelectItem>
         ))}

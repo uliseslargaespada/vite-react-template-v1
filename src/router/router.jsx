@@ -12,6 +12,7 @@ import { ErrorPage } from "@/router/error-page.jsx";
 import { HomePage } from "@/pages/home.jsx";
 import { TodosPage } from "@/pages/todos.jsx";
 import { AboutPage } from "@/pages/about.jsx";
+import { LoginPage } from "@/pages/login.jsx";
 import { NotFoundPage } from "@/pages/not-found.jsx";
 
 // auth
@@ -35,6 +36,13 @@ export const router = createBrowserRouter([
         )
       },
       { path: "about", element: <AboutPage /> },
+      // Auth pages
+      {
+        path: "login",
+        element: <LoginPage />
+
+      },
+
       { path: "*", element: <NotFoundPage /> }
     ]
   }

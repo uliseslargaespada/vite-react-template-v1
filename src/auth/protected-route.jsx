@@ -4,13 +4,14 @@
  * Usage:
  * <ProtectedRoute><TodosPage /></ProtectedRoute>
  */
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth/auth-context.jsx";
 
 export function ProtectedRoute({ children }) {
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && location.pathname !== "/login") {
     return <Navigate to="/login" replace />;
   }
 
