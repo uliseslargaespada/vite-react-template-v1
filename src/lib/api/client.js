@@ -9,12 +9,14 @@
  * - Interceptors: https://axios-http.com/docs/interceptors
  */
 import axios from "axios";
+import { clearStoredToken, readStoredToken } from "@/auth/auth-storage.js";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 const apiClientTimeout = import.meta.env.VITE_API_CLIENT_TIMEOUT;
+let logoutInFlight = null;
+let unauthorizedHandler = null;
 
 if (!baseURL) {
-  // eslint-disable-next-line no-console
   console.warn("VITE_API_BASE_URL is not set. API calls will likely fail.");
 }
 
@@ -43,13 +45,67 @@ export function setAuthToken(token) {
   }
 }
 
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+
+  return () => {
+    if (unauthorizedHandler === handler) {
+      unauthorizedHandler = null;
+    }
+  };
+}
+
+async function requestServerLogout() {
+  const authHeader = apiClient.defaults.headers.common.Authorization;
+
+  if (!baseURL || !authHeader) {
+    return;
+  }
+
+  await axios.post("/auth/logout", null, {
+    baseURL,
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Authorization: authHeader,
+    },
+    timeout: apiClient.defaults.timeout,
+  });
+}
+
+async function handleUnauthorized() {
+  if (!logoutInFlight) {
+    logoutInFlight = (async () => {
+      try {
+        if (readStoredToken()) {
+          await requestServerLogout();
+        }
+      } catch (_err) {
+        // Ignore logout request failures and still clear local auth state.
+      } finally {
+        setAuthToken(null);
+        clearStoredToken();
+        unauthorizedHandler?.();
+        logoutInFlight = null;
+      }
+    })();
+  }
+
+  await logoutInFlight;
+}
+
 /**
  * Optional response interceptor for consistent error shaping.
  */
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    if (error?.response?.status === 401) {
+      await handleUnauthorized();
+    }
+
     const apiError = error?.response?.data?.error;
+
     if (apiError) {
       return Promise.reject(new Error(apiError.message ?? "Request failed."));
     }

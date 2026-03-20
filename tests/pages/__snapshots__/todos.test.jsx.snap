@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`TodosPage > renders the empty state snapshot 1`] = `
+exports[`TodosPage > renders a loader before showing the empty state snapshot 1`] = `
 <DocumentFragment>
   <script
     nonce=""
@@ -23,6 +23,7 @@ exports[`TodosPage > renders the empty state snapshot 1`] = `
         </h3>
       </div>
       <div
+        aria-busy="false"
         class="p-6 pt-0 space-y-4"
       >
         <form
@@ -56,7 +57,7 @@ exports[`TodosPage > renders the empty state snapshot 1`] = `
     <p
       class="text-xs text-[hsl(var(--muted-foreground))]"
     >
-      Note: This page uses localStorage for persistence. In later modules, replace this with a REST API.
+      This page loads and updates todos through the backend API.
     </p>
   </div>
 </DocumentFragment>

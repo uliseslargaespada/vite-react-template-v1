@@ -19,3 +19,8 @@ export async function login(payload) {
   const res = await apiClient.post("/auth/login", payload);
   return res.data;
 }
+
+export async function logout(options = {}) {
+  const res = await apiClient.post("/auth/logout", null, options);
+  return res.data;
+}

@@ -8,19 +8,10 @@
  * - protecting routes
  */
 import { useState, useEffect, useMemo, useContext, createContext } from "react";
-import { setAuthToken } from "@/lib/api/client.js";
-
-const STORAGE_KEY = "todo-template:authToken";
+import { setAuthToken, setUnauthorizedHandler } from "@/lib/api/client.js";
+import { clearStoredToken, readStoredToken, writeStoredToken } from "@/auth/auth-storage.js";
 
 const AuthContext = createContext(null);
-
-function readStoredToken() {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch (_err) {
-    return null;
-  }
-}
 
 /**
  * @param {{ children: React.ReactNode }} props
@@ -30,13 +21,15 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     setAuthToken(token);
-    try {
-      if (token) localStorage.setItem(STORAGE_KEY, token);
-      else localStorage.removeItem(STORAGE_KEY);
-    } catch (_err) {
-      // ignore
+
+    if (token) {
+      writeStoredToken(token);
+    } else {
+      clearStoredToken();
     }
   }, [token]);
+
+  useEffect(() => setUnauthorizedHandler(() => setToken(null)), []);
 
   const value = useMemo(
     () => ({

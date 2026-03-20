@@ -2,8 +2,8 @@
  * Todos page (template example).
  *
  * Demonstrates:
- * - Local state with reducer (predictable updates)
- * - Encapsulated persistence via a feature hook
+ * - Async data loading from a backend API
+ * - Encapsulated API state via a feature hook
  * - shadcn/ui components (Button, Card, Input)
  */
 import { useState } from "react";
@@ -14,8 +14,19 @@ import { Input } from "@/components/ui/input.jsx";
 import { useTodos } from "@/features/todos/use-todos.js";
 
 export function TodosPage() {
-  const { todos, addTodo, toggleTodo, removeTodo, clearCompleted } = useTodos();
+  const {
+    todos,
+    isLoading,
+    isSaving,
+    error,
+    reloadTodos,
+    addTodo,
+    toggleTodo,
+    removeTodo,
+    clearCompleted,
+  } = useTodos();
   const [text, setText] = useState("");
+  const isBusy = isLoading || isSaving;
 
   return (
     <div className="space-y-6">
@@ -23,10 +34,27 @@ export function TodosPage() {
         <CardHeader>
           <CardTitle>Todos</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4" aria-busy={isLoading}>
+          {error ? (
+            <div className="flex items-center justify-between gap-3 rounded-md border border-[hsl(var(--destructive))] p-3 text-sm">
+              <span>{error}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isBusy}
+                onClick={() => {
+                  void reloadTodos();
+                }}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : null}
+
           <form
             className="flex gap-2"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const nextText = text.trim();
               if (!nextText) {
@@ -34,11 +62,15 @@ export function TodosPage() {
                 return;
               }
 
-              addTodo(nextText);
-              toast.success("Todo added.", {
-                description: nextText,
-              });
-              setText("");
+              try {
+                await addTodo(nextText);
+                toast.success("Todo added.", {
+                  description: nextText,
+                });
+                setText("");
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to add todo.");
+              }
             }}
           >
             <Input
@@ -46,12 +78,17 @@ export function TodosPage() {
               onChange={(e) => setText(e.target.value)}
               placeholder="Add a todo..."
               aria-label="Todo text"
+              disabled={isBusy}
             />
-            <Button type="submit">Add</Button>
+            <Button type="submit" disabled={isBusy}>
+              {isSaving ? "Saving..." : "Add"}
+            </Button>
           </form>
 
           <div className="space-y-2">
-            {todos.length === 0 ? (
+            {isLoading ? (
+              <p className="text-sm text-[hsl(var(--muted-foreground))]">Loading todos...</p>
+            ) : todos.length === 0 ? (
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
                 No todos yet. Add one above.
               </p>
@@ -62,10 +99,17 @@ export function TodosPage() {
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        checked={t.done}
-                        onChange={() => toggleTodo(t.id)}
+                        checked={t.isCompleted}
+                        disabled={isBusy}
+                        onChange={async () => {
+                          try {
+                            await toggleTodo(t.id);
+                          } catch (err) {
+                            toast.error(err instanceof Error ? err.message : "Failed to update todo.");
+                          }
+                        }}
                       />
-                      <span className={t.done ? "line-through text-[hsl(var(--muted-foreground))]" : ""}>
+                      <span className={t.isCompleted ? "line-through text-[hsl(var(--muted-foreground))]" : ""}>
                         {t.text}
                       </span>
                     </label>
@@ -73,11 +117,16 @@ export function TodosPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
-                        removeTodo(t.id);
-                        toast("Todo removed.", {
-                          description: t.text,
-                        });
+                      disabled={isBusy}
+                      onClick={async () => {
+                        try {
+                          await removeTodo(t.id);
+                          toast("Todo removed.", {
+                            description: t.text,
+                          });
+                        } catch (err) {
+                          toast.error(err instanceof Error ? err.message : "Failed to remove todo.");
+                        }
                       }}
                       aria-label="Remove todo"
                     >
@@ -89,16 +138,20 @@ export function TodosPage() {
             )}
           </div>
 
-          {todos.some((t) => t.done) && (
+          {todos.some((t) => t.isCompleted) && (
             <div className="flex justify-end">
               <Button
                 variant="outline"
-                onClick={() => {
-                  const clearedCount = todos.filter((t) => t.done).length;
-                  clearCompleted();
-                  toast.success("Completed todos cleared.", {
-                    description: `${clearedCount} item${clearedCount === 1 ? "" : "s"} removed.`,
-                  });
+                disabled={isBusy}
+                onClick={async () => {
+                  try {
+                    const clearedCount = await clearCompleted();
+                    toast.success("Completed todos cleared.", {
+                      description: `${clearedCount} item${clearedCount === 1 ? "" : "s"} removed.`,
+                    });
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : "Failed to clear completed todos.");
+                  }
                 }}
               >
                 Clear completed
@@ -109,7 +162,7 @@ export function TodosPage() {
       </Card>
 
       <p className="text-xs text-[hsl(var(--muted-foreground))]">
-        Note: This page uses localStorage for persistence. In later modules, replace this with a REST API.
+        This page loads and updates todos through the backend API.
       </p>
     </div>
   );

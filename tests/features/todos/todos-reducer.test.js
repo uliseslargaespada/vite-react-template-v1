@@ -1,42 +1,92 @@
-import { describe, expect, it, vi } from "vitest";
-import { todosReducer } from "@/features/todos/todos-reducer.js";
+import { describe, expect, it } from "vitest";
+import { initialTodosState, todosReducer } from "@/features/todos/todos-reducer.js";
 
 describe("todosReducer", () => {
-  it("adds new todos", () => {
-    vi.spyOn(crypto, "randomUUID").mockReturnValue("todo-1");
+  it("starts loading while clearing previous errors", () => {
+    const state = {
+      ...initialTodosState,
+      error: "Previous error",
+    };
 
-    expect(todosReducer([], { type: "add", payload: "Document refactor" })).toEqual([
-      { id: "todo-1", text: "Document refactor", done: false },
-    ]);
+    expect(todosReducer(state, { type: "loadStart" })).toEqual({
+      ...initialTodosState,
+      isLoading: true,
+    });
   });
 
-  it("toggles existing todos", () => {
-    const state = [{ id: "todo-1", text: "Document refactor", done: false }];
+  it("stores loaded todos", () => {
+    const state = {
+      ...initialTodosState,
+      isLoading: true,
+    };
+    const todos = [{ id: "todo-1", text: "Document refactor", done: false }];
 
-    expect(todosReducer(state, { type: "toggle", payload: "todo-1" })).toEqual([
-      { id: "todo-1", text: "Document refactor", done: true },
-    ]);
+    expect(todosReducer(state, { type: "loadSuccess", payload: todos })).toEqual({
+      ...initialTodosState,
+      todos,
+      isLoading: false,
+    });
   });
 
-  it("removes todos", () => {
-    const state = [
-      { id: "todo-1", text: "Keep", done: false },
-      { id: "todo-2", text: "Remove", done: false },
-    ];
+  it("adds created todos while finishing saving", () => {
+    const state = {
+      ...initialTodosState,
+      isSaving: true,
+    };
+    const todo = { id: "todo-1", text: "Keep", done: false };
 
-    expect(todosReducer(state, { type: "remove", payload: "todo-2" })).toEqual([
-      { id: "todo-1", text: "Keep", done: false },
-    ]);
+    expect(todosReducer(state, { type: "addSuccess", payload: todo })).toEqual({
+      ...initialTodosState,
+      todos: [todo],
+      isSaving: false,
+    });
   });
 
-  it("clears completed todos", () => {
-    const state = [
-      { id: "todo-1", text: "Keep", done: false },
-      { id: "todo-2", text: "Done", done: true },
-    ];
+  it("updates an existing todo after toggle", () => {
+    const state = {
+      ...initialTodosState,
+      todos: [{ id: "todo-1", text: "Document refactor", done: false }],
+      isSaving: true,
+    };
+    const updatedTodo = { id: "todo-1", text: "Document refactor", done: true };
 
-    expect(todosReducer(state, { type: "clearDone" })).toEqual([
-      { id: "todo-1", text: "Keep", done: false },
-    ]);
+    expect(todosReducer(state, { type: "toggleSuccess", payload: updatedTodo })).toEqual({
+      ...initialTodosState,
+      todos: [updatedTodo],
+      isLoading: true,
+      isSaving: false,
+    });
+  });
+
+  it("removes completed todos", () => {
+    const state = {
+      ...initialTodosState,
+      todos: [
+        { id: "todo-1", text: "Keep", done: false },
+        { id: "todo-2", text: "Done", done: true },
+      ],
+      isSaving: true,
+    };
+
+    expect(todosReducer(state, { type: "clearCompletedSuccess" })).toEqual({
+      ...initialTodosState,
+      todos: [{ id: "todo-1", text: "Keep", done: false }],
+      isLoading: true,
+      isSaving: false,
+    });
+  });
+
+  it("stores save errors and resets saving", () => {
+    const state = {
+      ...initialTodosState,
+      isSaving: true,
+    };
+
+    expect(todosReducer(state, { type: "saveError", payload: "Request failed." })).toEqual({
+      ...initialTodosState,
+      isLoading: true,
+      isSaving: false,
+      error: "Request failed.",
+    });
   });
 });
